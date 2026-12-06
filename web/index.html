@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111827">
+  <title>DirSim — terminal WebAssembly</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font: 16px/1.5 Consolas, "Courier New", monospace;
+      background: #111827;
+      color: #e5e7eb;
+    }
+    body { max-width: 900px; margin: 3rem auto; padding: 0 1rem; }
+    h1 { font-size: 1.25rem; font-weight: 600; }
+    #terminal {
+      min-height: 55vh;
+      padding: 1rem;
+      border: 1px solid #374151;
+      border-radius: 8px;
+      background: #030712;
+    }
+    #output { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+    form { display: flex; gap: .6rem; margin-top: 1rem; }
+    label { color: #34d399; }
+    input {
+      flex: 1;
+      min-width: 0;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+    }
+    input:disabled { opacity: .5; }
+    .hint { color: #9ca3af; font: 14px/1.5 system-ui, sans-serif; }
+  </style>
+</head>
+<body>
+  <h1>DirSim — terminal WebAssembly</h1>
+  <div id="terminal" role="region" aria-label="Terminal DirSim">
+    <pre id="output" aria-live="polite"></pre>
+    <form id="command-form">
+      <label for="command-input">$</label>
+      <input id="command-input" type="text" autocomplete="off" autofocus
+             aria-label="Commande DirSim" disabled>
+    </form>
+  </div>
+  <p class="hint">Commandes disponibles : help, ls, cd, mkdir, touch, cp, mv, rm, find, pwd, print, q.</p>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

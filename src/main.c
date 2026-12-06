@@ -1,8 +1,8 @@
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
 
+#include "../include/command.h"
 #include "../include/macros.h"
 #include "../include/noeud.h"
 
@@ -31,9 +31,10 @@ void close_file(FILE *file) {
 }
 
 int main(int argc, char *files[]) {
-    FILE *file = open_file(files[1]);
-    noeud *courant = &racine;
+    FILE *file = open_file(argc > 1 ? files[1] : NULL);
     int erreur = 0;
+
+    dirs_init();
 
     char *cmd = malloc(MAX_LIGNE_SIZE * sizeof(char));
     if (cmd == NULL) {
@@ -51,10 +52,8 @@ int main(int argc, char *files[]) {
     }
 
     while (true) {
-        char *args[3] = {NULL, NULL, NULL};
-
         if (mode == stdin) {
-            printf("\n~/%s $ ", courant->nom);
+            printf("\n~ $ ");
         }
 
         if (fgets(cmd, MAX_LIGNE_SIZE, mode) == NULL) {
@@ -68,67 +67,15 @@ int main(int argc, char *files[]) {
             }
         }
 
-        char *token = strtok(cmd, " \t\r\n");
-
-        int i = 0;
-        while (token != NULL && i < 3) {
-            args[i] = token;
-            token = strtok(NULL, " \t\r\n");
-            i++;
+        int resultat = dirs_execute(cmd);
+        if (resultat == -1) {
+            break;
         }
-
-        if (args[0] != NULL) {
-            if (strcmp(args[0], "help") == 0 && args[1] == NULL && args[2] == NULL) { // HELP
-                help();
-            } else if (strcmp(args[0], "mkdir") == 0 && args[1] != NULL && args[2] == NULL) { // MKDIR
-                erreur = mkdir(args[1], courant);
-            } else if (strcmp(args[0], "touch") == 0 && args[1] != NULL && args[2] == NULL) { // TOUCH
-                erreur = touch(args[1], courant);
-            } else if (strcmp(args[0], "ls") == 0 && args[2] == NULL) { // LS
-                if (args[1] != NULL) {
-                    erreur = ls(chem_to_noeud(args[1], courant));
-                } else {
-                    erreur = ls(courant);
-                }
-            } else if (strcmp(args[0], "print") == 0 && args[1] == NULL && args[2] == NULL) { // PRINT
-                print();
-            } else if (strcmp(args[0], "pwd") == 0 && args[1] == NULL && args[2] == NULL) { // PWD
-                pwd(courant);
-            } else if (strcmp(args[0], "cd") == 0 && args[2] == NULL) { // CD
-                noeud *res = cd(args[1], courant);
-                if (res != NULL) {
-                    courant = res;
-                } else {
-                    erreur = 1;
-                }
-            } else if (strcmp(args[0], "rm") == 0 && args[1] != NULL && args[2] == NULL) { // RM
-                erreur = rm(args[1], courant);
-            } else if (strcmp(args[0], "cp") == 0 && args[1] != NULL && args[2] != NULL) { // CP
-                erreur = cp(args[1], args[2], courant);
-            } else if (strcmp(args[0], "find") == 0 && args[1] != NULL) { // FIND
-                if (args[2] == NULL) {
-                    if (est_option(args[1])) {
-                        find(&racine, args[1], "", "/");
-                    } else {
-                        find(&racine, "", args[1], "/");
-                    }
-                } else {
-                    find(&racine, args[1], args[2], "/");
-                }
-            } else if (strcmp(args[0], "mv") == 0 && args[1] != NULL && args[2] != NULL) { // MV
-                erreur = mv(args[1], args[2], courant);
-            }
-        
-            
-            else if (strcmp(args[0], "q") == 0) { // QUIT
-                break;
-            } else {
-                printf(ROUGE "Commande fausse\n" RESET);
-            }
-
-            if (!GESTION_ERREURS && erreur != 0) { // ERREUR
-		break;
-            }
+        if (resultat != 0) {
+            erreur = resultat;
+        }
+        if (!GESTION_ERREURS && erreur != 0) {
+            break;
         }
     }
 
